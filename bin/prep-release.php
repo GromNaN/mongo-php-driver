@@ -1,4 +1,7 @@
 <?php
+
+require_once __DIR__ . "/php-version-range.php";
+
 if (!defined('GLOB_BRACE')) {
     echo "Error: GLOB_BRACE is not available on this system\n";
     exit(1);
@@ -207,6 +210,8 @@ $TREE = make_tree(get_files());
 
 $contents = file_get_contents(__DIR__ . "/package.xml.in");
 
+$PHP_VERSION_RANGE = get_php_version_range(read_php_constraint(__DIR__ . "/../composer.json"));
+
 $REPLACE = array(
     "%RELEASE_DATE%" => $DATE,
     "%RELEASE_TIME%" => $TIME,
@@ -214,6 +219,8 @@ $REPLACE = array(
     "%RELEASE_STABILITY%" => $STABILITY,
     "%RELEASE_FILES%" => join("\n", $TREE),
     "%RELEASE_NOTES%" => is_string($RELEASE_NOTES_FILE) && file_exists($RELEASE_NOTES_FILE) ? htmlspecialchars(file_get_contents($RELEASE_NOTES_FILE), ENT_XML1 | ENT_QUOTES, 'UTF-8') : '',
+    "%PHP_MIN_VERSION%" => $PHP_VERSION_RANGE['min'],
+    "%PHP_MAX_VERSION%" => $PHP_VERSION_RANGE['max'],
 );
 
 $contents = str_replace(array_keys($REPLACE), array_values($REPLACE), $contents);
